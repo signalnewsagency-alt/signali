@@ -25,28 +25,34 @@ export const trackView: PayloadHandler = async (req) => {
   if (has(viewCookie)) return Response.json({ counted: false })
   const newVisitor = !has(visitorCookie)
 
-  const day = dayKey()
-  const { docs } = await req.payload.find({
-    collection: 'article-views',
-    where: { and: [{ article: { equals: id } }, { day: { equals: day } }] },
-    limit: 1,
-    depth: 0,
-    overrideAccess: true,
-  })
+  try {
+    const day = dayKey()
+    const { docs } = await req.payload.find({
+      collection: 'article-views',
+      where: { and: [{ article: { equals: id } }, { day: { equals: day } }] },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
 
-  if (docs[0]) {
-    await req.payload.update({
-      collection: 'article-views',
-      id: docs[0].id,
-      data: { count: (docs[0].count || 0) + 1, visitors: (docs[0].visitors || 0) + (newVisitor ? 1 : 0) },
-      overrideAccess: true,
-    })
-  } else {
-    await req.payload.create({
-      collection: 'article-views',
-      data: { article: Number(id), day, count: 1, visitors: newVisitor ? 1 : 0 },
-      overrideAccess: true,
-    })
+    if (docs[0]) {
+      await req.payload.update({
+        collection: 'article-views',
+        id: docs[0].id,
+        data: { count: (docs[0].count || 0) + 1, visitors: (docs[0].visitors || 0) + (newVisitor ? 1 : 0) },
+        overrideAccess: true,
+      })
+    } else {
+      await req.payload.create({
+        collection: 'article-views',
+        data: { article: Number(id), day, count: 1, visitors: newVisitor ? 1 : 0 },
+        overrideAccess: true,
+      })
+    }
+
+  } catch {
+    // არარსებული სტატია ან ბაზის შეცდომა: ნახვა უბრალოდ არ ითვლება
+    return Response.json({ counted: false })
   }
 
   // cookie მხოლოდ ამ სტატიის მისამართზე იგზავნება, საიტის სხვა მოთხოვნებს არ ამძიმებს
