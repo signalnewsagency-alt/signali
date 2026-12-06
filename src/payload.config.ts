@@ -22,8 +22,12 @@ import { netlifyBlobsAdapter } from './storage/netlifyBlobs'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-// Netlify DB (Neon) თავისით აწვდის NETLIFY_DATABASE_URL-ს; ლოკალურად SQLite ფაილია
-const DATABASE_URL = process.env.DATABASE_URL || process.env.NETLIFY_DATABASE_URL || 'file:./signali.db'
+// Netlify Database თავისით აწვდის NETLIFY_DB_URL-ს (ძველ ვერსიაში NETLIFY_DATABASE_URL); ლოკალურად SQLite ფაილია
+const DATABASE_URL =
+  process.env.DATABASE_URL ||
+  process.env.NETLIFY_DB_URL ||
+  process.env.NETLIFY_DATABASE_URL ||
+  'file:./signali.db'
 
 const db = DATABASE_URL.startsWith('postgres')
   ? postgresAdapter({
