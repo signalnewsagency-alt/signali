@@ -32,7 +32,10 @@ export const Articles: CollectionConfig = {
     pagination: { defaultLimit: 25 },
   },
   defaultSort: '-publishedAt',
-  versions: { drafts: true, maxPerDoc: 30 },
+  // ავტომატური შენახვა: წერისას ყოველ რამდენიმე წამში ინახება დრაფტად,
+  // ასე რომ ინტერნეტის გათიშვის ან ფანჯრის დახურვისას ტექსტი არ იკარგება.
+  // გამოქვეყნებულ სტატიაზე ავტომატური შენახვა საიტს არ ცვლის, სანამ „Publish changes“-ს არ დააჭერთ.
+  versions: { drafts: { autosave: { interval: 3000 } }, maxPerDoc: 30 },
   access: {
     // საიტის სტუმარი მხოლოდ გამოქვეყნებულს ხედავს, რედაქცია ყველაფერს
     read: ({ req }) => (isStaffUser(req.user) ? true : { _status: { equals: 'published' } }),
@@ -95,6 +98,8 @@ export const Articles: CollectionConfig = {
     afterChange: [
       async ({ doc, previousDoc, req }) => {
         if (req.context?.disableRevalidate) return doc
+        // ავტომატური შენახვა მხოლოდ დრაფტს ცვლის: საიტი არ ახლდება
+        if (req.query?.autosave === 'true' || req.query?.autosave === true) return doc
         if (doc._status === 'published' || previousDoc?._status === 'published') {
           await revalidate(['/', `/statia/${doc.slug}`, '/siakhleebi', '/blogebi'])
         }
