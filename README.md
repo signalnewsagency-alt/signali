@@ -62,17 +62,21 @@ src/
 - **დაგეგმილი გამოქვეყნება:** სტატია მომავალი თარიღით გამოქვეყნდება და საიტზე ამ დრომდე არ გამოჩნდება.
 - **ქეში:** მთავარი გვერდი 5 წუთში ერთხელ ახლდება, სტატიის გამოქვეყნებისას კი მაშინვე.
 
-## Netlify-ზე ატვირთვა
+## Netlify-ზე ატვირთვა (უკვე გაშვებულია)
 
-1. **ბაზა:** შექმენით უფასო PostgreSQL ბაზა [neon.tech](https://neon.tech)-ზე და დააკოპირეთ connection string.
-2. **ფაილები:** შექმენით Cloudflare R2 bucket და API გასაღები (Object Read & Write).
-3. **კოდი:** ატვირთეთ GitHub-ზე და Netlify-ში აირჩიეთ „Import from Git“.
-4. **გარემოს ცვლადები:** Netlify → Site configuration → Environment variables. ჩაწერეთ `.env.example`-ში ჩამოთვლილი ყველა ცვლადი (`DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`, `R2_*`).
-5. **მიგრაციები:** Neon-ის მიერთებამდე საჭიროა `npm run payload migrate:create` და `src/payload.config.ts`-ში `prodMigrations`-ის ჩართვა.
+- **საიტი:** https://signali-dgil.netlify.app · **ადმინი:** https://signali-dgil.netlify.app/admin
+- **კოდი:** GitHub `signalnewsagency-alt/signali`, ბრენჩი `main`. ყოველი `git push` Netlify-ზე ავტომატურად ახალ ვერსიას ტვირთავს.
+- **ბაზა:** Netlify Database (Postgres). Netlify თავად აწვდის `NETLIFY_DB_URL`-ს, ამიტომ ხელით ჩასაწერი არაფერია. ყოველ preview-ს ბაზის საკუთარი ასლი აქვს.
+- **ფოტოები:** Netlify Blobs (store `media`), თუ `R2_*` ცვლადები არ არის ჩაწერილი. R2-ის ჩართვისას ფოტოები R2-ზე წავა.
+- **Netlify-ის ცვლადები:** `PAYLOAD_SECRET` (საიდუმლო) და `NEXT_PUBLIC_SERVER_URL`.
+- **build:** `npm run build:netlify` ჯერ ამოწმებს ბაზას (`scripts/check-db.mjs`), მერე უშვებს მიგრაციებს (`payload migrate`) და ბოლოს `next build`-ს.
+- **ბაზის სტრუქტურის შეცვლა** (ახალი ველი ან კოლექცია): ლოკალურად `DATABASE_URL=postgres://x:x@127.0.0.1:5999/x NETLIFY=1 npx payload migrate:create <სახელი>` (`NETLIFY=1` საჭიროა, რომ ფოტოების საცავის ველიც გაითვალისწინოს; ბაზასთან კავშირი არ სჭირდება), ფაილი `src/migrations/`-ში დაკომიტეთ და დაპუშეთ. Netlify build-ისას თავად გაუშვებს.
+- **პირველი ანგარიში:** `/admin/register`-ზე პირველი დარეგისტრირებული ხდება ადმინი, შემდეგები კი „მოლოდინში“ რჩებიან, სანამ ადმინი როლს არ მისცემს.
 
 ## შემდეგი ნაბიჯები
 
-- [ ] Neon + R2 მიერთება და პირველი ატვირთვა Netlify-ზე
+- [x] პირველი ატვირთვა Netlify-ზე
+- [ ] საკუთარი დომენი (signali.com.ge) Netlify-ზე
 - [ ] „ჩვენ შესახებ“ და „კონტაქტის“ რეალური ტექსტი, საიტის პარამეტრებში რეალური სოციალური ქსელები და ელფოსტა (ახლა სანიმუშოა)
 - [ ] გვერდი „კონფიდენციალურობა“
 - [ ] ადმინის ღილაკების ქართული თარგმანი (Payload-ს ქართული არ აქვს)
