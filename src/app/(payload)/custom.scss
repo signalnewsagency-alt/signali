@@ -1,0 +1,77 @@
+/* სიგნალი: ადმინ პანელის დამატებითი სტილი */
+
+/* მობილური / ტაბლეტი */
+@media (max-width: 768px) {
+  /* iPhone ველზე დაჭერისას ეკრანს აღარ გაადიდებს (ამას 16px-ზე პატარა შრიფტი იწვევს) */
+  input,
+  textarea,
+  select,
+  .rich-text-lexical [contenteditable='true'],
+  .react-select .rs__input-container {
+    font-size: 16px !important;
+  }
+
+  /* ტექსტის რედაქტორის ზოლი: ღილაკები თითისთვის უფრო დიდი */
+  .fixed-toolbar button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  /* გრძელი ბმულები და სიტყვები ეკრანს არ გასცდეს */
+  .rich-text-lexical [contenteditable='true'] {
+    overflow-wrap: break-word;
+  }
+}
+
+/* რეგისტრაციის გვერდი (/admin/register) */
+.signali-auth {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 40px 20px;
+  background: var(--theme-bg);
+  color: var(--theme-text);
+}
+.signali-auth__card { width: 100%; max-width: 420px; }
+.signali-auth__logo { display: flex; justify-content: center; margin-bottom: 28px; }
+.signali-auth h1 { font-size: 24px; margin: 0 0 6px; }
+.signali-auth__hint { margin: 0 0 22px; color: var(--theme-elevation-600); font-size: 14px; line-height: 1.5; }
+.signali-auth__form { display: grid; gap: 16px; }
+.signali-auth__form label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.signali-auth__form input {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-s, 4px);
+  background: var(--theme-input-bg);
+  color: var(--theme-elevation-800);
+  font: inherit;
+  font-size: 16px;
+}
+.signali-auth__form input:focus { outline: 2px solid #e31e24; outline-offset: 0; border-color: transparent; }
+.signali-auth__form button {
+  height: 44px;
+  border: 0;
+  border-radius: var(--style-radius-s, 4px);
+  background: #e31e24;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.signali-auth__form button:disabled { opacity: 0.6; cursor: wait; }
+.signali-auth__error { margin: 0; padding: 10px 12px; border-radius: 4px; background: var(--theme-error-100); color: var(--theme-error-600); font-size: 14px; }
+.signali-auth__switch { margin: 4px 0 0; text-align: center; font-size: 14px; }
+.signali-auth__switch a { color: #e31e24; font-weight: 700; text-decoration: underline; }
+.signali-auth__switch--login { margin-top: 18px; }
+
+/* დაუდასტურებელი ანგარიშის შეტყობინება დაფაზე */
+.signali-pending {
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  border-left: 4px solid #e31e24;
+  border-radius: 4px;
+  background: var(--theme-elevation-50);
+  line-height: 1.5;
+}

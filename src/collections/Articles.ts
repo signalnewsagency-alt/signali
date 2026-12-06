@@ -1,0 +1,333 @@
+import {
+  BlocksFeature,
+  FixedToolbarFeature,
+  lexicalEditor,
+  LinkFeature,
+} from '@payloadcms/richtext-lexical'
+import { APIError, slugField, type CollectionConfig } from 'payload'
+
+import { isEditor, isLoggedIn, isStaffUser, roleOf } from '../access'
+import { Embed } from '../blocks/Embed'
+import { trackView } from '../endpoints/trackView'
+import { slugify, slugifyKa } from '../lib/slugify'
+
+async function revalidate(paths: string[]) {
+  try {
+    const { revalidatePath } = await import('next/cache')
+    paths.forEach((p) => revalidatePath(p))
+  } catch {
+    // Next.js-ის გარეთ (მაგ. seed სკრიპტში) revalidate არ არსებობს
+  }
+}
+
+export const Articles: CollectionConfig = {
+  slug: 'articles',
+  labels: { singular: 'სტატია', plural: 'სტატიები' },
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'category', 'type', 'stage', '_status', 'publishedAt'],
+    listSearchableFields: ['title', 'lead'],
+    group: 'შინაარსი',
+    preview: (doc) => (doc?.slug ? `/next/preview?slug=${encodeURIComponent(String(doc.slug))}` : null),
+    pagination: { defaultLimit: 25 },
+  },
+  defaultSort: '-publishedAt',
+  versions: { drafts: true, maxPerDoc: 30 },
+  access: {
+    // საიტის სტუმარი მხოლოდ გამოქვეყნებულს ხედავს, რედაქცია ყველაფერს
+    read: ({ req }) => (isStaffUser(req.user) ? true : { _status: { equals: 'published' } }),
+    create: isLoggedIn,
+    // ჟურნალისტი მხოლოდ საკუთარ სტატიას ასწორებს
+    update: ({ req }) => {
+      const role = roleOf(req.user)
+      if (role === 'admin' || role === 'editor') return true
+      return role === 'journalist' && req.user ? { createdBy: { equals: req.user.id } } : false
+    },
+    delete: isEditor,
+  },
+  endpoints: [{ path: '/:id/view', method: 'post', handler: trackView }],
+  hooks: {
+    beforeChange: [
+      ({ data, operation, req }) => {
+        if (operation === 'create' && req.user && !data.createdBy) data.createdBy = req.user.id
+        if (roleOf(req.user) === 'journalist' && data._status === 'published') {
+          throw new APIError(
+            'ჟურნალისტს გამოქვეყნება არ შეუძლია. შეინახეთ დრაფტად და „ეტაპში“ აირჩიეთ „განხილვაზე“.',
+            403,
+            undefined,
+            true,
+          )
+        }
+        if (data._status === 'published' && !data.publishedAt) data.publishedAt = new Date().toISOString()
+        return data
+      },
+      // ჰეშთეგები: ჩაწერილი სიტყვებიდან ახალ ჰეშთეგს თავისით ქმნის ან არსებულს პოულობს
+      async ({ data, req }) => {
+        if (!Array.isArray(data.hashtags)) return data
+        const names = [
+          ...new Map(
+            (data.hashtags as string[])
+              .map((t) => String(t).replace(/^#+/, '').replace(/\s+/g, ' ').trim())
+              .filter(Boolean)
+              .map((name) => [slugifyKa(name), name] as const)
+              .filter(([slug]) => Boolean(slug)),
+          ),
+        ]
+        const ids: (number | string)[] = []
+        for (const [slug, name] of names) {
+          const found = await req.payload.find({
+            collection: 'tags',
+            where: { slug: { equals: slug } },
+            limit: 1,
+            depth: 0,
+            req,
+          })
+          const tag =
+            found.docs[0] ||
+            (await req.payload.create({ collection: 'tags', data: { name, slug } as never, req }))
+          ids.push(tag.id)
+        }
+        data.hashtags = names.map(([, name]) => name)
+        data.tags = ids
+        return data
+      },
+    ],
+    afterChange: [
+      async ({ doc, previousDoc, req }) => {
+        if (req.context?.disableRevalidate) return doc
+        if (doc._status === 'published' || previousDoc?._status === 'published') {
+          await revalidate(['/', `/statia/${doc.slug}`, '/siakhleebi', '/blogebi'])
+        }
+        return doc
+      },
+    ],
+  },
+  fields: [
+    {
+      name: 'title',
+      label: 'სათაური',
+      type: 'text',
+      required: true,
+      maxLength: 200,
+    },
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'შინაარსი',
+          fields: [
+            {
+              name: 'lead',
+              label: 'ლიდი',
+              type: 'textarea',
+              required: true,
+              maxLength: 400,
+              admin: { description: 'მოკლე აღწერა (1–2 წინადადება). ჩანს ბარათზე და სათაურის ქვეშ.' },
+            },
+            {
+              name: 'cover',
+              label: 'მთავარი ფოტო',
+              type: 'upload',
+              relationTo: 'media',
+              filterOptions: { mimeType: { contains: 'image' } },
+            },
+            {
+              name: 'body',
+              label: 'ტექსტი',
+              type: 'richText',
+              required: true,
+              editor: lexicalEditor({
+                features: ({ defaultFeatures }) => [
+                  ...defaultFeatures.filter((f) => f.key !== 'link'),
+                  // ბმული როგორც ვიკიპედიაში: სიტყვა → სხვა სტატია, ჰეშთეგი, ავტორი, კატეგორია ან გარე საიტი
+                  LinkFeature({ enabledCollections: ['articles', 'tags', 'authors', 'categories', 'pages'], maxDepth: 1 }),
+                  FixedToolbarFeature(),
+                  BlocksFeature({ blocks: [Embed] }),
+                ],
+              }),
+              admin: {
+                description:
+                  'ბმული: მონიშნეთ სიტყვა და დააჭირეთ 🔗 (ან Ctrl/Cmd+K). „Internal link“ სხვა სტატიაზე მიუთითებს, „Custom URL“ გარე საიტზე. ფოტო: აკრიფეთ „/“ → Upload. ვიდეო: „/“ → ვიდეო / ჩასმა.',
+              },
+            },
+            {
+              name: 'sources',
+              label: 'წყაროები',
+              type: 'array',
+              labels: { singular: 'წყარო', plural: 'წყაროები' },
+              admin: {
+                description:
+                  'ბლოგს წყაროები აუცილებლად მიუთითეთ (ნიუსზეც შეიძლება). საიტზე ტექსტის ბოლოს „წყაროების“ სიად გამოჩნდება.',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'title',
+                      label: 'დასახელება',
+                      type: 'text',
+                      required: true,
+                      admin: { width: '45%', placeholder: 'მაგ. საქსტატი, 2026 წლის ანგარიში' },
+                    },
+                    {
+                      name: 'url',
+                      label: 'ბმული (არასავალდებულო)',
+                      type: 'text',
+                      validate: (v: string | null | undefined) =>
+                        !v || /^https?:\/\/\S+$/i.test(v) ? true : 'ბმული უნდა იწყებოდეს https://-ით',
+                      admin: { width: '55%', placeholder: 'https://...' },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'ვიდეო და გალერეა',
+          fields: [
+            {
+              name: 'video',
+              label: 'მთავარი ვიდეო',
+              type: 'group',
+              admin: { description: 'შეავსეთ ერთ-ერთი: ბმული ან ატვირთული ფაილი. გრძელი ვიდეო ჯობს YouTube-ზე იყოს.' },
+              fields: [
+                { name: 'url', label: 'YouTube / Facebook / Vimeo ბმული', type: 'text' },
+                {
+                  name: 'file',
+                  label: 'ან ვიდეო ფაილი',
+                  type: 'upload',
+                  relationTo: 'media',
+                  filterOptions: { mimeType: { contains: 'video' } },
+                },
+              ],
+            },
+            {
+              name: 'gallery',
+              label: 'ფოტო გალერეა',
+              type: 'upload',
+              relationTo: 'media',
+              hasMany: true,
+              filterOptions: { mimeType: { contains: 'image' } },
+            },
+          ],
+        },
+        {
+          label: 'SEO',
+          fields: [
+            {
+              name: 'seo',
+              type: 'group',
+              label: false,
+              admin: { description: 'ცარიელი ველის შემთხვევაში გამოიყენება სათაური, ლიდი და მთავარი ფოტო.' },
+              fields: [
+                { name: 'title', label: 'სათაური Google-სა და Facebook-ისთვის', type: 'text', maxLength: 70 },
+                { name: 'description', label: 'აღწერა', type: 'textarea', maxLength: 160 },
+                { name: 'image', label: 'გაზიარების ფოტო', type: 'upload', relationTo: 'media' },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+
+    // ---- გვერდითა ზოლი ----
+    slugField({ useAsSlug: 'title', slugify, position: 'sidebar' }),
+    {
+      name: 'type',
+      label: 'ტიპი',
+      type: 'select',
+      required: true,
+      defaultValue: 'news',
+      options: [
+        { label: 'ნიუსი', value: 'news' },
+        { label: 'ბლოგი', value: 'blog' },
+      ],
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'category',
+      label: 'კატეგორია',
+      type: 'relationship',
+      relationTo: 'categories',
+      required: true,
+      index: true,
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'hashtags',
+      label: 'ჰეშთეგები',
+      type: 'text',
+      hasMany: true,
+      maxRows: 15,
+      admin: {
+        position: 'sidebar',
+        placeholder: 'ჩაწერეთ და დააჭირეთ Enter',
+        description: 'მაგ. თბილისი ↵ არჩევნები ↵. # არ არის საჭირო. ახალი ჰეშთეგი თავისით შეიქმნება.',
+      },
+    },
+    {
+      // ჰეშთეგების ბაზაში დაკავშირება: ზემოთა ველიდან ავტომატურად ივსება
+      name: 'tags',
+      type: 'relationship',
+      relationTo: 'tags',
+      hasMany: true,
+      admin: { hidden: true },
+    },
+    {
+      name: 'authors',
+      label: 'ავტორ(ებ)ი',
+      type: 'relationship',
+      relationTo: 'authors',
+      hasMany: true,
+      required: true,
+      defaultValue: ({ user }) => {
+        const a = (user as { author?: number | string | { id: number | string } } | null)?.author
+        if (!a) return undefined
+        return [typeof a === 'object' ? a.id : a]
+      },
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'publishedAt',
+      label: 'გამოქვეყნების თარიღი და დრო',
+      type: 'date',
+      index: true,
+      defaultValue: () => new Date().toISOString(),
+      admin: {
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayAndTime', displayFormat: 'd MMMM yyyy, HH:mm' },
+        description: 'მომავალი დრო თუ მიუთითეთ, სტატია საიტზე სწორედ მაშინ გამოჩნდება.',
+      },
+    },
+    {
+      name: 'stage',
+      label: 'ეტაპი',
+      type: 'select',
+      defaultValue: 'writing',
+      options: [
+        { label: 'იწერება', value: 'writing' },
+        { label: 'განხილვაზე', value: 'review' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description: 'ჟურნალისტი დასრულებულ სტატიაზე ირჩევს „განხილვაზე“, რედაქტორი აქვეყნებს.',
+      },
+    },
+    {
+      // ძველი ველი: ტოპ-5 ახლა ადმინი → „მთავარი გვერდი“-დან იმართება.
+      // ბაზის სვეტი შენარჩუნებულია; Neon-ზე გადასვლისას მიგრაციით წაიშლება.
+      name: 'pinned',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { hidden: true },
+    },
+    {
+      name: 'createdBy',
+      type: 'relationship',
+      relationTo: 'users',
+      admin: { hidden: true },
+    },
+  ],
+}

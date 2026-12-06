@@ -1,0 +1,8 @@
+# Netlify: Next.js-ს თავისით ცნობს და საჭირო runtime-ს თავად აყენებს.
+# build-მდე ბაზის მიგრაციები სრულდება (Netlify DB / Neon PostgreSQL).
+[build]
+  command = "npm run build:netlify"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
