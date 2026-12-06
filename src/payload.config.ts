@@ -4,6 +4,7 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
 import { s3Storage } from '@payloadcms/storage-s3'
 import path from 'path'
+import type { Payload } from 'payload'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
@@ -43,7 +44,31 @@ const r2Enabled = Boolean(process.env.R2_BUCKET && process.env.R2_ACCESS_KEY_ID)
 const onNetlify = Boolean(process.env.NETLIFY || process.env.NETLIFY_BLOBS_CONTEXT || process.env.SITE_ID)
 const blobsEnabled = !r2Enabled && onNetlify
 
+/**
+ * ADMIN_EMAILS (Netlify-ის საიდუმლო ცვლადი, მძიმით გამოყოფილი): ამ ელფოსტის ანგარიშები
+ * ყოველ გაშვებაზე ადმინი ხდება. ელფოსტა კოდში არ იწერება, რადგან GitHub-ის საცავი საჯაროა.
+ */
+async function ensureAdmins(payload: Payload) {
+  const emails = (process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+  if (!emails.length) return
+  try {
+    const { docs } = await payload.update({
+      collection: 'users',
+      where: { and: [{ email: { in: emails } }, { role: { not_equals: 'admin' } }] },
+      data: { role: 'admin' },
+      overrideAccess: true,
+    })
+    if (docs.length) payload.logger.info(`ADMIN_EMAILS: ${docs.length} ანგარიშს მიენიჭა ადმინის როლი`)
+  } catch (err) {
+    payload.logger.error({ err, msg: 'ADMIN_EMAILS: ადმინის მინიჭება ვერ მოხერხდა' })
+  }
+}
+
 export default buildConfig({
+  onInit: ensureAdmins,
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || process.env.URL || '',
   admin: {
     user: Users.slug,
