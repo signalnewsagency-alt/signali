@@ -1,6 +1,7 @@
 import type { GlobalConfig, TextFieldSingleValidation } from 'payload'
 
 import { isEditor } from '../access'
+import { refreshSite } from '../lib/cache'
 
 const urlOrEmpty: TextFieldSingleValidation = (value) =>
   !value || /^https?:\/\/\S+$/i.test(value) ? true : 'ბმული უნდა იწყებოდეს https://-ით'
@@ -22,13 +23,7 @@ export const SiteSettings: GlobalConfig = {
   hooks: {
     afterChange: [
       async () => {
-        try {
-          const { revalidatePath } = await import('next/cache')
-          // ქვედა ნაწილი ყველა გვერდზეა, ამიტომ მთელი საიტი ახლდება
-          revalidatePath('/', 'layout')
-        } catch {
-          // Next.js-ის გარეთ revalidate არ არსებობს
-        }
+        await refreshSite()
       },
     ],
   },

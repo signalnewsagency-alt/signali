@@ -17,6 +17,7 @@ import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Authors, Categories, Tags } from './collections/Taxonomy'
 import { Users } from './collections/Users'
+import { pgPool } from './lib/dbPool'
 import { migrations } from './migrations'
 import { netlifyBlobsAdapter } from './storage/netlifyBlobs'
 
@@ -32,7 +33,7 @@ const DATABASE_URL =
 
 const db = DATABASE_URL.startsWith('postgres')
   ? postgresAdapter({
-      pool: { connectionString: DATABASE_URL },
+      pool: pgPool(DATABASE_URL),
       // ბაზის სტრუქტურა იცვლება მიგრაციებით (src/migrations); Netlify-ზე build-ისას სრულდება
       push: false,
       prodMigrations: migrations,

@@ -2,6 +2,7 @@ import { FixedToolbarFeature, lexicalEditor, LinkFeature } from '@payloadcms/ric
 import { slugField, type CollectionConfig } from 'payload'
 
 import { isEditor } from '../access'
+import { refreshSite } from '../lib/cache'
 import { slugify } from '../lib/slugify'
 
 /** ცალკე გვერდები: „ჩვენ შესახებ“, „კონტაქტი“, „კონფიდენციალურობა“... მისამართი: /<slug> */
@@ -17,15 +18,9 @@ export const Pages: CollectionConfig = {
   access: { read: () => true, create: isEditor, update: isEditor, delete: isEditor },
   hooks: {
     afterChange: [
-      async ({ doc, previousDoc, req }) => {
+      async ({ doc, req }) => {
         if (req.context?.disableRevalidate) return doc
-        try {
-          const { revalidatePath } = await import('next/cache')
-          revalidatePath(`/${doc.slug}`)
-          if (previousDoc?.slug && previousDoc.slug !== doc.slug) revalidatePath(`/${previousDoc.slug}`)
-        } catch {
-          // Next.js-ის გარეთ revalidate არ არსებობს
-        }
+        await refreshSite()
         return doc
       },
     ],

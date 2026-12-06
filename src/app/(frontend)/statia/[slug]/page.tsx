@@ -34,12 +34,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const img = asMedia(a.seo?.image) || asMedia(a.cover)
   return {
     title: a.seo?.title || a.title,
-    description: a.seo?.description || a.lead,
+    description: a.seo?.description || a.lead || undefined,
     alternates: { canonical: `/statia/${a.slug}` },
     openGraph: {
       type: 'article',
       title: a.seo?.title || a.title,
-      description: a.seo?.description || a.lead,
+      description: a.seo?.description || a.lead || undefined,
       publishedTime: a.publishedAt || undefined,
       images: img?.url ? [{ url: img.sizes?.hero?.url || img.url, alt: img.alt }] : undefined,
     },
@@ -68,7 +68,7 @@ export default async function ArticlePage({ params }: Props) {
     '@context': 'https://schema.org',
     '@type': article.type === 'blog' ? 'BlogPosting' : 'NewsArticle',
     headline: article.title,
-    description: article.lead,
+    description: article.lead || undefined,
     datePublished: article.publishedAt,
     dateModified: article.updatedAt,
     image: cover?.url ? [cover.url] : undefined,
@@ -85,7 +85,7 @@ export default async function ArticlePage({ params }: Props) {
       <header className="article-head">
         <Kicker article={article} />
         <h1 className="headline xxl">{article.title}</h1>
-        <p className="dek lg">{article.lead}</p>
+        {article.lead && <p className="dek lg">{article.lead}</p>}
         <Byline article={article} />
         <ShareButtons url={shareUrl} title={article.title} />
       </header>

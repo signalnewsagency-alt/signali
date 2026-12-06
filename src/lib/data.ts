@@ -2,8 +2,9 @@ import { getPayload, type Where } from 'payload'
 import { cache } from 'react'
 
 import config from '@/payload.config'
-import type { Article, Category } from '@/payload-types'
+import type { Article, Author, Category, Tag } from '@/payload-types'
 
+import { cached } from './cache'
 import { dayKey } from './format'
 
 export const getClient = cache(async () => getPayload({ config: await config }))
@@ -15,7 +16,7 @@ export const livePublished = (): Where => ({
 
 type ListOpts = { where?: Where; limit?: number; page?: number; sort?: string }
 
-export async function listArticles({ where, limit = 12, page = 1, sort = '-publishedAt' }: ListOpts = {}) {
+async function queryArticles({ where, limit = 12, page = 1, sort = '-publishedAt' }: ListOpts = {}) {
   const payload = await getClient()
   return payload.find({
     collection: 'articles',
@@ -28,19 +29,40 @@ export async function listArticles({ where, limit = 12, page = 1, sort = '-publi
   })
 }
 
-export const getCategories = cache(async (): Promise<Category[]> => {
-  const payload = await getClient()
-  const { docs } = await payload.find({ collection: 'categories', sort: 'order', limit: 50, depth: 0 })
-  return docs
-})
+/** სტატიების სია (ქეშიდან) */
+export const listArticles = cached('listArticles', queryArticles)
 
-export async function getBySlug<T extends 'categories' | 'tags' | 'authors'>(collection: T, slug: string) {
+export const getCategories = cache(
+  cached('getCategories', async (): Promise<Category[]> => {
+    const payload = await getClient()
+    const { docs } = await payload.find({ collection: 'categories', sort: 'order', limit: 50, depth: 0 })
+    return docs
+  }),
+)
+
+const findBySlug = cached('getBySlug', async (collection: 'categories' | 'tags' | 'authors', slug: string) => {
   const payload = await getClient()
   const { docs } = await payload.find({ collection, where: { slug: { equals: slug } }, limit: 1, depth: 1 })
-  return docs[0]
+  return docs[0] ?? null
+})
+
+type BySlug = { categories: Category; tags: Tag; authors: Author }
+
+export async function getBySlug<T extends keyof BySlug>(collection: T, slug: string) {
+  return ((await findBySlug(collection, slug)) ?? undefined) as BySlug[T] | undefined
 }
 
+const findPublishedArticle = cached('getArticle', async (slug: string) => {
+  return ((await findArticle(slug, false)) ?? null) as Article | null
+})
+
+/** გამოქვეყნებული სტატია ქეშიდან; დრაფტი (ადმინის „გადახედვა“) ყოველთვის ბაზიდან */
 export async function getArticle(slug: string, draft = false) {
+  if (draft) return findArticle(slug, true)
+  return (await findPublishedArticle(slug)) ?? undefined
+}
+
+async function findArticle(slug: string, draft: boolean) {
   const payload = await getClient()
   const { docs } = await payload.find({
     collection: 'articles',
@@ -58,7 +80,9 @@ export async function getArticle(slug: string, draft = false) {
  * ხელით არჩეული თუ არ არის, დიდ ფანჯარაში ბოლო გამოქვეყნებული ნიუსია (ან ყველაზე ნანახი, პარამეტრით);
  * გვერდითა ადგილები ივსება არჩეული პერიოდის ყველაზე ნანახი ნიუსებით, ნახვები თუ არ კმარა, უახლესით.
  */
-export async function getTopStories(n = 5): Promise<{ stories: Article[]; manualCount: number }> {
+export const getTopStories = cached('getTopStories', topStories)
+
+async function topStories(n = 5): Promise<{ stories: Article[]; manualCount: number }> {
   const payload = await getClient()
   const settings = await payload.findGlobal({ slug: 'homepage', depth: 0 })
 
@@ -119,7 +143,8 @@ export async function getTopStories(n = 5): Promise<{ stories: Article[]; manual
 export async function searchArticles(q: string, page = 1) {
   const term = q.trim()
   if (!term) return null
-  return listArticles({
+  // ძებნა ქეშში არ ინახება: ყოველი სიტყვა ცალკე ასლი იქნებოდა
+  return queryArticles({
     where: {
       or: [{ title: { like: term } }, { lead: { like: term } }, { 'tags.name': { like: term } }],
     },
@@ -129,14 +154,18 @@ export async function searchArticles(q: string, page = 1) {
 }
 
 /** საიტის პარამეტრები: სოციალური ქსელები, კონტაქტი */
-export const getSiteSettings = cache(async () => {
-  const payload = await getClient()
-  return payload.findGlobal({ slug: 'site-settings', depth: 0 })
-})
+export const getSiteSettings = cache(
+  cached('getSiteSettings', async () => {
+    const payload = await getClient()
+    return payload.findGlobal({ slug: 'site-settings', depth: 0 })
+  }),
+)
 
 /** ცალკე გვერდი (ჩვენ შესახებ, კონტაქტი...) */
-export const getPage = cache(async (slug: string) => {
+const findPage = cached('getPage', async (slug: string) => {
   const payload = await getClient()
   const { docs } = await payload.find({ collection: 'pages', where: { slug: { equals: slug } }, limit: 1, depth: 1 })
-  return docs[0]
+  return docs[0] ?? null
 })
+
+export const getPage = cache(async (slug: string) => (await findPage(slug)) ?? undefined)

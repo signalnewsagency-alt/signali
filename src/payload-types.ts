@@ -145,7 +145,7 @@ export interface Article {
   /**
    * მოკლე აღწერა (1–2 წინადადება). ჩანს ბარათზე და სათაურის ქვეშ.
    */
-  lead: string;
+  lead?: string | null;
   cover?: (number | null) | Media;
   /**
    * ბმული: მონიშნეთ სიტყვა და დააჭირეთ 🔗 (ან Ctrl/Cmd+K). „Internal link“ სხვა სტატიაზე მიუთითებს, „Custom URL“ გარე საიტზე. ფოტო: აკრიფეთ „/“ → Upload. ვიდეო: „/“ → ვიდეო / ჩასმა.
@@ -204,6 +204,10 @@ export interface Article {
   hashtags?: string[] | null;
   tags?: (number | Tag)[] | null;
   authors: (number | Author)[];
+  /**
+   * „ახლავე“: დრო ჩაიწერება გამოქვეყნების ღილაკზე დაჭერისას. „დაგეგმვა“: თქვენ მიუთითებთ დროს.
+   */
+  publishMode?: ('now' | 'scheduled') | null;
   /**
    * მომავალი დრო თუ მიუთითეთ, სტატია საიტზე სწორედ მაშინ გამოჩნდება.
    */
@@ -554,6 +558,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   hashtags?: T;
   tags?: T;
   authors?: T;
+  publishMode?: T;
   publishedAt?: T;
   stage?: T;
   pinned?: T;

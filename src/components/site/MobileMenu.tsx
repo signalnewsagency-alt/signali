@@ -10,7 +10,7 @@ export type MenuItem = LinkItem | GroupItem
 
 const isGroup = (i: MenuItem): i is GroupItem => 'children' in i
 
-/** მობილურის მენიუ: სამი ხაზი (☰) და ჩამოსაშლელი სია; ჯგუფი („მთავარი“) დაჭერით იშლება */
+/** ☰ მენიუ (თავის მარცხენა კუთხე): ჩამოსაშლელი სია; ჯგუფი, თუ არის, დაჭერით იშლება */
 export function MobileMenu({ items, footer }: { items: MenuItem[]; footer?: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const [expanded, setExpanded] = useState<string | null>(null)

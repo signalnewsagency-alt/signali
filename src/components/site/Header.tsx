@@ -13,26 +13,23 @@ import { ThemeToggle } from './ThemeToggle'
 export async function Header() {
   const [all, settings] = await Promise.all([getCategories(), getSiteSettings()])
   const categories = all.filter((c) => c.showInMenu !== false)
-  // „მთავარი“ ჯგუფია: დაჭერით ჩამოიშლება კატეგორიები
+  // ზოლი: ყველა კატეგორია. ☰ (მარცხნივ): მთავარი, ჩვენ შესახებ, კონტაქტი
+  const sections: MenuItem[] = [
+    ...categories.map((c) => ({ href: `/kategoria/${c.slug}`, label: c.name })),
+    { href: '/blogebi', label: 'ბლოგები' },
+  ]
   const menu: MenuItem[] = [
-    {
-      label: 'მთავარი',
-      children: [
-        { href: '/', label: 'მთავარი გვერდი' },
-        ...categories.map((c) => ({ href: `/kategoria/${c.slug}`, label: c.name })),
-        { href: '/blogebi', label: 'ბლოგები' },
-        { href: '/siakhleebi', label: 'ყველა სიახლე' },
-        { href: '/kategoriebi', label: 'ყველა კატეგორია' },
-      ],
-    },
+    { href: '/', label: 'მთავარი' },
     { href: '/chven-shesakheb', label: 'ჩვენ შესახებ' },
     { href: '/kontaqti', label: 'კონტაქტი' },
   ]
   return (
     <header className="masthead">
       <div className="wrap masthead-top">
-        <p className="today">{formatLongDate()}</p>
-        <MobileMenu items={menu} footer={<SocialLinks links={settings.socials} />} />
+        <div className="masthead-left">
+          <MobileMenu items={menu} footer={<SocialLinks links={settings.socials} />} />
+          <p className="today">{formatLongDate()}</p>
+        </div>
         <Link href="/" className="brand" aria-label="სიგნალი: მთავარი გვერდი">
           <Mark size={42} />
           <span className="brand-text">
@@ -64,7 +61,7 @@ export async function Header() {
           </form>
         </div>
       </div>
-      <DesktopNav items={menu} />
+      <DesktopNav items={sections} />
     </header>
   )
 }

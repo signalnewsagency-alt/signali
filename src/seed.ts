@@ -128,19 +128,14 @@ async function run() {
     if (!found.docs[0]) await payload.create({ collection: 'pages', data: p as never, context: ctx })
   }
 
-  // 3. საიტის პარამეტრები: სანიმუშო მონაცემები, რეალურით უნდა შეიცვალოს
+  // 3. საიტის პარამეტრები: ელფოსტა და Facebook
   const settings = await payload.findGlobal({ slug: 'site-settings' })
   if (!settings.contact?.email) {
     await payload.updateGlobal({
       slug: 'site-settings',
       data: {
-        socials: {
-          facebook: 'https://www.facebook.com/',
-          instagram: 'https://www.instagram.com/',
-          youtube: 'https://www.youtube.com/',
-          tiktok: 'https://www.tiktok.com/',
-        },
-        contact: { email: 'info@signali.com.ge', hours: 'ორშ–პარ, 10:00–19:00' },
+        socials: { facebook: 'https://www.facebook.com/profile.php?id=61594128553893' },
+        contact: { email: 'signalnewsagency@gmail.com', hours: 'ორშ–პარ, 10:00–19:00' },
       } as never,
       context: ctx,
     })

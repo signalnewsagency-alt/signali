@@ -6,7 +6,7 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import type { MenuItem } from './MobileMenu'
 
-/** ლეპტოპის მენიუ: „მთავარი ▾“ (დაჭერით ჩამოიშლება კატეგორიები), „ჩვენ შესახებ“, „კონტაქტი“ */
+/** კატეგორიების ზოლი თავის ქვეშ. მობილურზე გვერდულად სქროლდება */
 export function DesktopNav({ items }: { items: MenuItem[] }) {
   const [open, setOpen] = useState<string | null>(null)
   const pathname = usePathname()

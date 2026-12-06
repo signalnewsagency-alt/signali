@@ -3,6 +3,8 @@ import * as migration_20261206_173947_media_object_key from './20261206_173947_m
 import * as migration_20261206_174453_views_visitors_login_lock from './20261206_174453_views_visitors_login_lock'
 import * as migration_20261206_180000_seed_categories from './20261206_180000_seed_categories'
 import * as migration_20261206_180100_article_autosave from './20261206_180100_article_autosave'
+import * as migration_20261206_190000_site_contacts from './20261206_190000_site_contacts'
+import * as migration_20261206_190100_article_publish_mode from './20261206_190100_article_publish_mode'
 
 export const migrations = [
   {
@@ -29,5 +31,15 @@ export const migrations = [
     up: migration_20261206_180100_article_autosave.up,
     down: migration_20261206_180100_article_autosave.down,
     name: '20261206_180100_article_autosave',
+  },
+  {
+    up: migration_20261206_190000_site_contacts.up,
+    down: migration_20261206_190000_site_contacts.down,
+    name: '20261206_190000_site_contacts',
+  },
+  {
+    up: migration_20261206_190100_article_publish_mode.up,
+    down: migration_20261206_190100_article_publish_mode.down,
+    name: '20261206_190100_article_publish_mode',
   },
 ]

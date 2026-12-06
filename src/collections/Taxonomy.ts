@@ -1,17 +1,8 @@
 import { slugField, type CollectionConfig } from 'payload'
 
 import { anyone, isEditor, isLoggedIn } from '../access'
+import { refreshSite as revalidateSite } from '../lib/cache'
 import { slugify } from '../lib/slugify'
-
-async function revalidateSite() {
-  try {
-    const { revalidatePath } = await import('next/cache')
-    // კატეგორია მენიუშია, ანუ ყველა გვერდზე: მთელი საიტი ახლდება
-    revalidatePath('/', 'layout')
-  } catch {
-    // Next.js-ის გარეთ (seed) revalidate არ არსებობს
-  }
-}
 
 export const Categories: CollectionConfig = {
   slug: 'categories',

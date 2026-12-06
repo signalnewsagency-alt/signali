@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { isEditor } from '../access'
+import { refreshSite } from '../lib/cache'
 
 /** მთავარი გვერდის პარამეტრები: ტოპ-5 ხელით ან ნახვებით */
 export const Homepage: GlobalConfig = {
@@ -11,12 +12,7 @@ export const Homepage: GlobalConfig = {
   hooks: {
     afterChange: [
       async () => {
-        try {
-          const { revalidatePath } = await import('next/cache')
-          revalidatePath('/')
-        } catch {
-          // Next.js-ის გარეთ revalidate არ არსებობს
-        }
+        await refreshSite()
       },
     ],
   },

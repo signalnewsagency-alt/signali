@@ -49,7 +49,7 @@ export function LeadStory({ article }: { article: Article }) {
         <h2 className="headline xl">
           <Link href={`/statia/${article.slug}`}>{article.title}</Link>
         </h2>
-        <p className="dek">{article.lead}</p>
+        {article.lead && <p className="dek">{article.lead}</p>}
         <Byline article={article} />
       </div>
     </article>
@@ -65,7 +65,7 @@ export function SideStory({ article, rank }: { article: Article; rank?: number }
         <h3 className="headline md">
           <Link href={`/statia/${article.slug}`}>{article.title}</Link>
         </h3>
-        <p className="dek sm">{article.lead}</p>
+        {article.lead && <p className="dek sm">{article.lead}</p>}
       </div>
       <Link href={`/statia/${article.slug}`} className="side-media" aria-hidden tabIndex={-1}>
         <Cover media={article.cover} size="thumb" sizes="160px" />
@@ -86,7 +86,7 @@ export function Card({ article, showDek = true }: { article: Article; showDek?: 
       <h3 className="headline sm">
         <Link href={`/statia/${article.slug}`}>{article.title}</Link>
       </h3>
-      {showDek && <p className="dek sm">{article.lead}</p>}
+      {showDek && article.lead && <p className="dek sm">{article.lead}</p>}
     </article>
   )
 }
@@ -116,7 +116,7 @@ export function ListItem({ article }: { article: Article }) {
         <h3 className="headline md">
           <Link href={`/statia/${article.slug}`}>{article.title}</Link>
         </h3>
-        <p className="dek sm">{article.lead}</p>
+        {article.lead && <p className="dek sm">{article.lead}</p>}
         <Byline article={article} />
       </div>
       <Link href={`/statia/${article.slug}`} className="list-media" aria-hidden tabIndex={-1}>

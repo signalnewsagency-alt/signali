@@ -9,16 +9,8 @@ import { APIError, slugField, type CollectionConfig } from 'payload'
 import { isEditor, isLoggedIn, isStaffUser, roleOf } from '../access'
 import { Embed } from '../blocks/Embed'
 import { trackView } from '../endpoints/trackView'
+import { refreshSite } from '../lib/cache'
 import { slugify, slugifyKa } from '../lib/slugify'
-
-async function revalidate(paths: string[]) {
-  try {
-    const { revalidatePath } = await import('next/cache')
-    paths.forEach((p) => revalidatePath(p))
-  } catch {
-    // Next.js-ის გარეთ (მაგ. seed სკრიპტში) revalidate არ არსებობს
-  }
-}
 
 export const Articles: CollectionConfig = {
   slug: 'articles',
@@ -51,7 +43,7 @@ export const Articles: CollectionConfig = {
   endpoints: [{ path: '/:id/view', method: 'post', handler: trackView }],
   hooks: {
     beforeChange: [
-      ({ data, operation, req }) => {
+      async ({ data, operation, originalDoc, req }) => {
         if (operation === 'create' && req.user && !data.createdBy) data.createdBy = req.user.id
         if (roleOf(req.user) === 'journalist' && data._status === 'published') {
           throw new APIError(
@@ -61,7 +53,22 @@ export const Articles: CollectionConfig = {
             true,
           )
         }
-        if (data._status === 'published' && !data.publishedAt) data.publishedAt = new Date().toISOString()
+        if (data._status === 'published') {
+          if (data.publishMode === 'scheduled') {
+            if (!data.publishedAt) data.publishedAt = new Date().toISOString()
+          } else {
+            // „ახლავე“: დრო იწერება პირველი გამოქვეყნებისას. უკვე გამოქვეყნებულის რედაქტირება დროს არ ცვლის.
+            // მთავარი ცხრილი ბოლო გამოქვეყნებულ ვერსიას ინახავს (დრაფტი მხოლოდ ვერსიებშია)
+            const id = originalDoc?.id
+            const current = id
+              ? await req.payload
+                  .findByID({ collection: 'articles', id, depth: 0, draft: false, overrideAccess: true, req })
+                  .catch(() => null)
+              : null
+            const wasPublished = current?._status === 'published'
+            if (!wasPublished || !data.publishedAt) data.publishedAt = new Date().toISOString()
+          }
+        }
         return data
       },
       // ჰეშთეგები: ჩაწერილი სიტყვებიდან ახალ ჰეშთეგს თავისით ქმნის ან არსებულს პოულობს
@@ -100,9 +107,14 @@ export const Articles: CollectionConfig = {
         if (req.context?.disableRevalidate) return doc
         // ავტომატური შენახვა მხოლოდ დრაფტს ცვლის: საიტი არ ახლდება
         if (req.query?.autosave === 'true' || req.query?.autosave === true) return doc
-        if (doc._status === 'published' || previousDoc?._status === 'published') {
-          await revalidate(['/', `/statia/${doc.slug}`, '/siakhleebi', '/blogebi'])
-        }
+        // სტატია ჩანს მთავარზე, კატეგორიაში, ავტორთან, ჰეშთეგში...: მთელი საიტის ქეში ახლდება
+        if (doc._status === 'published' || previousDoc?._status === 'published') await refreshSite()
+        return doc
+      },
+    ],
+    afterDelete: [
+      async ({ doc }) => {
+        if (doc?._status === 'published') await refreshSite()
         return doc
       },
     ],
@@ -125,7 +137,6 @@ export const Articles: CollectionConfig = {
               name: 'lead',
               label: 'ლიდი',
               type: 'textarea',
-              required: true,
               maxLength: 400,
               admin: { description: 'მოკლე აღწერა (1–2 წინადადება). ჩანს ბარათზე და სათაურის ქვეშ.' },
             },
@@ -307,13 +318,28 @@ export const Articles: CollectionConfig = {
       admin: { position: 'sidebar' },
     },
     {
+      name: 'publishMode',
+      label: 'გამოქვეყნება',
+      type: 'radio',
+      defaultValue: 'now',
+      options: [
+        { label: 'ახლავე', value: 'now' },
+        { label: 'დაგეგმვა', value: 'scheduled' },
+      ],
+      admin: {
+        position: 'sidebar',
+        layout: 'horizontal',
+        description: '„ახლავე“: დრო ჩაიწერება გამოქვეყნების ღილაკზე დაჭერისას. „დაგეგმვა“: თქვენ მიუთითებთ დროს.',
+      },
+    },
+    {
       name: 'publishedAt',
       label: 'გამოქვეყნების თარიღი და დრო',
       type: 'date',
       index: true,
-      defaultValue: () => new Date().toISOString(),
       admin: {
         position: 'sidebar',
+        condition: (data) => data?.publishMode === 'scheduled' || data?._status === 'published',
         date: { pickerAppearance: 'dayAndTime', displayFormat: 'd MMMM yyyy, HH:mm' },
         description: 'მომავალი დრო თუ მიუთითეთ, სტატია საიტზე სწორედ მაშინ გამოჩნდება.',
       },
