@@ -75,3 +75,21 @@
   background: var(--theme-elevation-50);
   line-height: 1.5;
 }
+
+/* პაროლის ველი 👁 ღილაკით */
+.signali-auth__pw { position: relative; display: block; }
+.signali-auth__pw input { width: 100%; padding-right: 48px; }
+.signali-auth__form .signali-auth__eye {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--theme-elevation-600);
+  border: 0;
+  cursor: pointer;
+}
+.signali-auth__form .signali-auth__eye:hover { color: var(--theme-elevation-900); }

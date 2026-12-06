@@ -9,6 +9,37 @@ const errorText = (data: unknown): string => {
   return fieldErr?.message || d?.errors?.[0]?.message || 'რეგისტრაცია ვერ მოხერხდა. სცადეთ თავიდან.'
 }
 
+/** პაროლის ველი 👁 ღილაკით: პაროლის ჩვენება / დამალვა */
+function PasswordInput({ value, onChange, autoComplete }: { value: string; onChange: (v: string) => void; autoComplete: string }) {
+  const [shown, setShown] = useState(false)
+  return (
+    <span className="signali-auth__pw">
+      <input
+        type={shown ? 'text' : 'password'}
+        autoComplete={autoComplete}
+        required
+        minLength={8}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <button
+        type="button"
+        className="signali-auth__eye"
+        onClick={() => setShown((v) => !v)}
+        aria-label={shown ? 'პაროლის დამალვა' : 'პაროლის ჩვენება'}
+        aria-pressed={shown}
+        title={shown ? 'პაროლის დამალვა' : 'პაროლის ჩვენება'}
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+          {shown && <path d="M3 3l18 18" />}
+        </svg>
+      </button>
+    </span>
+  )
+}
+
 export function RegisterForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -55,11 +86,11 @@ export function RegisterForm() {
       </label>
       <label>
         პაროლი
-        <input type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+        <PasswordInput autoComplete="new-password" value={password} onChange={setPassword} />
       </label>
       <label>
         გაიმეორეთ პაროლი
-        <input type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        <PasswordInput autoComplete="new-password" value={confirm} onChange={setConfirm} />
       </label>
       {error && (
         <p className="signali-auth__error" role="alert">
