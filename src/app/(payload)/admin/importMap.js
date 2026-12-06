@@ -23,11 +23,14 @@ import { BlockquoteFeatureClient as BlockquoteFeatureClient_e70f5e05f09f93e00b99
 import { UploadFeatureClient as UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { InlineToolbarFeatureClient as InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { ArticleStatsField as ArticleStatsField_2305bf8b1722a6905de52eaa4db2539e } from '../../../components/admin/ArticleStats'
+import { ArticleStatsCell as ArticleStatsCell_2305bf8b1722a6905de52eaa4db2539e } from '../../../components/admin/ArticleStats'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { Icon as Icon_81fda60f3e3709e861f40982a767707d } from '../../../components/admin/Brand'
 import { Logo as Logo_81fda60f3e3709e861f40982a767707d } from '../../../components/admin/Brand'
 import { RegisterLink as RegisterLink_1504b91cec53430e6e7edeaaa735ea12 } from '../../../components/admin/RegisterLink'
 import { PendingNotice as PendingNotice_a0d07b52365a0ada97d9e7915165b6e3 } from '../../../components/admin/PendingNotice'
+import { ViewsDashboard as ViewsDashboard_75d8394edab045147638c3d4d916c177 } from '../../../components/admin/ViewsDashboard'
 import { Register as Register_600d07e724e49fcdd263f690854be82c } from '../../../components/admin/Register'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
@@ -59,11 +62,14 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UploadFeatureClient": UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#HorizontalRuleFeatureClient": HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#InlineToolbarFeatureClient": InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/ArticleStats#ArticleStatsField": ArticleStatsField_2305bf8b1722a6905de52eaa4db2539e,
+  "/components/admin/ArticleStats#ArticleStatsCell": ArticleStatsCell_2305bf8b1722a6905de52eaa4db2539e,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "/components/admin/Brand#Icon": Icon_81fda60f3e3709e861f40982a767707d,
   "/components/admin/Brand#Logo": Logo_81fda60f3e3709e861f40982a767707d,
   "/components/admin/RegisterLink#RegisterLink": RegisterLink_1504b91cec53430e6e7edeaaa735ea12,
   "/components/admin/PendingNotice#PendingNotice": PendingNotice_a0d07b52365a0ada97d9e7915165b6e3,
+  "/components/admin/ViewsDashboard#ViewsDashboard": ViewsDashboard_75d8394edab045147638c3d4d916c177,
   "/components/admin/Register#Register": Register_600d07e724e49fcdd263f690854be82c,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24

@@ -15,6 +15,7 @@ export const ArticleViews: CollectionConfig = {
   fields: [
     { name: 'article', type: 'relationship', relationTo: 'articles', required: true, index: true },
     { name: 'day', type: 'text', required: true, index: true },
-    { name: 'count', type: 'number', required: true, defaultValue: 0 },
+    { name: 'count', label: 'ნახვა', type: 'number', required: true, defaultValue: 0 },
+    { name: 'visitors', label: 'მკითხველი', type: 'number', defaultValue: 0 },
   ],
 }

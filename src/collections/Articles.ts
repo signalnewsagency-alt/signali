@@ -25,7 +25,7 @@ export const Articles: CollectionConfig = {
   labels: { singular: 'სტატია', plural: 'სტატიები' },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'category', 'type', 'stage', '_status', 'publishedAt'],
+    defaultColumns: ['title', 'category', 'type', 'stage', '_status', 'publishedAt', 'stats'],
     listSearchableFields: ['title', 'lead'],
     group: 'შინაარსი',
     preview: (doc) => (doc?.slug ? `/next/preview?slug=${encodeURIComponent(String(doc.slug))}` : null),
@@ -233,6 +233,18 @@ export const Articles: CollectionConfig = {
     },
 
     // ---- გვერდითა ზოლი ----
+    {
+      name: 'stats',
+      label: 'ნახვები',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: {
+          Field: '/components/admin/ArticleStats#ArticleStatsField',
+          Cell: '/components/admin/ArticleStats#ArticleStatsCell',
+        },
+      },
+    },
     slugField({ useAsSlug: 'title', slugify, position: 'sidebar' }),
     {
       name: 'type',

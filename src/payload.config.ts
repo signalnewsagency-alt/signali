@@ -59,7 +59,7 @@ export default buildConfig({
       },
       // რეგისტრაცია: ბმული შესვლის გვერდზე და ცალკე გვერდი /admin/register
       afterLogin: ['/components/admin/RegisterLink#RegisterLink'],
-      beforeDashboard: ['/components/admin/PendingNotice#PendingNotice'],
+      beforeDashboard: ['/components/admin/PendingNotice#PendingNotice', '/components/admin/ViewsDashboard#ViewsDashboard'],
       views: {
         register: { Component: '/components/admin/Register#Register', path: '/register', exact: true },
       },

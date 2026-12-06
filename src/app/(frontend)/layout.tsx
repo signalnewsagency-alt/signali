@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Noto_Sans_Georgian, Noto_Serif_Georgian } from 'next/font/google'
 import React from 'react'
 
+import { GoogleAnalytics } from '@/components/site/GoogleAnalytics'
 import { Footer, Header } from '@/components/site/Header'
 import { themeInitScript } from '@/lib/theme'
 
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <GoogleAnalytics />
       </body>
     </html>
   )

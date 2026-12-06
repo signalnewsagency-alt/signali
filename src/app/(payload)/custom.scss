@@ -93,3 +93,31 @@
   cursor: pointer;
 }
 .signali-auth__form .signali-auth__eye:hover { color: var(--theme-elevation-900); }
+
+/* სტატიის სტატისტიკა (გვერდითა ზოლი) */
+.signali-stats { margin-bottom: 24px; padding: 14px 16px; border: 1px solid var(--theme-elevation-150); border-radius: 4px; }
+.signali-stats__title { font-weight: 700; margin-bottom: 10px; }
+.signali-stats dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin: 0; }
+.signali-stats dt { font-size: 12px; color: var(--theme-elevation-600); }
+.signali-stats dd { margin: 2px 0 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.signali-stats__hint { margin: 12px 0 0; font-size: 12px; line-height: 1.45; color: var(--theme-elevation-600); }
+
+/* დაფა: ნახვები */
+.signali-views { margin-bottom: 32px; }
+.signali-views h2 { margin: 0 0 14px; font-size: 22px; }
+.signali-views h3 { margin: 22px 0 10px; font-size: 16px; }
+.signali-views__totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.signali-views__totals div { padding: 14px 16px; border: 1px solid var(--theme-elevation-150); border-radius: 4px; }
+.signali-views__totals span { display: block; font-size: 13px; color: var(--theme-elevation-600); }
+.signali-views__totals strong { display: block; margin-top: 4px; font-size: 26px; font-variant-numeric: tabular-nums; }
+.signali-views table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.signali-views th, .signali-views td { padding: 9px 10px; border-bottom: 1px solid var(--theme-elevation-100); text-align: right; font-variant-numeric: tabular-nums; }
+.signali-views th:first-child, .signali-views td:first-child { text-align: left; }
+.signali-views th { font-size: 12px; font-weight: 600; color: var(--theme-elevation-600); }
+.signali-views td a { color: inherit; font-weight: 600; text-decoration: none; }
+.signali-views td a:hover { color: #e31e24; }
+.signali-views__empty { color: var(--theme-elevation-600); }
+@media (max-width: 768px) {
+  .signali-views__totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .signali-views th:nth-child(3), .signali-views td:nth-child(3), .signali-views th:nth-child(5), .signali-views td:nth-child(5) { display: none; }
+}

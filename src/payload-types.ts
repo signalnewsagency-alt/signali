@@ -415,6 +415,7 @@ export interface ArticleView {
   article: number | Article;
   day: string;
   count: number;
+  visitors?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -709,6 +710,7 @@ export interface ArticleViewsSelect<T extends boolean = true> {
   article?: T;
   day?: T;
   count?: T;
+  visitors?: T;
   updatedAt?: T;
   createdAt?: T;
 }
